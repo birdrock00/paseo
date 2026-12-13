@@ -1,5 +1,17 @@
 # Changelog
 
+
+## Unreleased (fork)
+
+- **Dictation through your own speech server:** a new `wyoming` speech-to-text provider lets the
+  dictation button transcribe through any Wyoming-protocol server — for example a self-hosted Home
+  Assistant Assist STT pipeline — instead of only the built-in local and OpenAI providers. The
+  server address is a runtime setting under **Settings → Voice → Speech-to-text**, never a build-time
+  constant, and selecting the provider without an address is a visible error rather than a silent
+  fallback. See [docs/wyoming-dictation.md](docs/wyoming-dictation.md).
+- **APK-only CI:** `.github/workflows/android-apk-only.yml` builds the universal Android APK and
+  nothing else, uploading it as the `paseo-android-apk` artifact.
+
 ## 0.23.2 - 2026-12-30
 
 ### Fixed
