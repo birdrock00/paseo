@@ -730,7 +730,7 @@ export function resolveConfigFromPersisted(
     options?.relayEnabledFallback ?? persisted.daemon?.relay?.enabled === undefined;
   const { overrideControlledPaths, ...settings } = resolveReloadableConfig(persisted, options);
   const listenConfig = resolveListenConfig(env, cli, persisted);
-  const { openai, speech } = resolveSpeechConfig({ paseoHome, env, persisted });
+  const { openai, wyoming, speech } = resolveSpeechConfig({ paseoHome, env, persisted });
   const voiceLlm = resolveVoiceLlmConfig(env, persisted);
   return {
     ...settings,
@@ -748,6 +748,7 @@ export function resolveConfigFromPersisted(
     webUi: resolveWebUiConfig(paseoHome, env, cli, persisted),
     auth: resolveAuthConfig(env, persisted),
     openai,
+    wyoming,
     speech,
     voiceLlmProvider: voiceLlm.provider,
     voiceLlmProviderExplicit: voiceLlm.providerExplicit,
