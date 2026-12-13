@@ -1,6 +1,10 @@
 import type { Logger } from "pino";
 
-import type { PaseoOpenAIConfig, PaseoSpeechConfig } from "../bootstrap.js";
+import type {
+  PaseoOpenAIConfig,
+  PaseoSpeechConfig,
+  PaseoWyomingSpeechConfig,
+} from "../bootstrap.js";
 import type { LocalSpeechModelId } from "./providers/local/config.js";
 import {
   LocalSpeechModelLibrary,
@@ -15,6 +19,10 @@ import {
 import type { SpeechToTextProvider, TextToSpeechProvider } from "./speech-provider.js";
 import type { RequestedSpeechProviders } from "./speech-types.js";
 import type { TurnDetectionProvider } from "./turn-detection-provider.js";
+import {
+  initializeWyomingSpeechServices,
+  validateWyomingSpeechRequirements,
+} from "./providers/wyoming/runtime.js";
 
 const SPEECH_RUNTIME_MONITOR_INTERVAL_MS = 3000;
 
@@ -309,6 +317,7 @@ export class LocalSpeechModelInUseError extends Error {
 
 export interface SpeechServiceConfig {
   openaiConfig?: PaseoOpenAIConfig;
+  wyomingConfig?: PaseoWyomingSpeechConfig;
   speechConfig?: PaseoSpeechConfig;
 }
 
@@ -339,6 +348,7 @@ export function createSpeechService(
   const logger = params.logger.child({ module: "speech-runtime" });
   let speechConfig = params.speechConfig ?? null;
   let openaiConfig = params.openaiConfig;
+  let wyomingConfig = params.wyomingConfig;
   let providers = resolveRequestedSpeechProviders(speechConfig);
   let requestedProviders = describeRequestedProviders(providers);
   // The models directory is fixed for the daemon's lifetime; settings changes only pick
@@ -351,6 +361,11 @@ export function createSpeechService(
     validateOpenAiCredentialRequirements({
       providers,
       openaiConfig,
+      logger,
+    });
+    validateWyomingSpeechRequirements({
+      providers,
+      wyomingConfig,
       logger,
     });
     logger.info(
@@ -500,11 +515,18 @@ export function createSpeechService(
       logger,
     });
 
+    const nextWyomingSpeech = initializeWyomingSpeechServices({
+      providers,
+      wyomingConfig,
+      existing: nextOpenAiSpeech,
+      logger,
+    });
+
     const previousLocalCleanup = localCleanup;
-    turnDetectionService = nextOpenAiSpeech.turnDetectionService;
-    sttService = nextOpenAiSpeech.sttService;
-    ttsService = nextOpenAiSpeech.ttsService;
-    dictationSttService = nextOpenAiSpeech.dictationSttService;
+    turnDetectionService = nextWyomingSpeech.turnDetectionService;
+    sttService = nextWyomingSpeech.sttService;
+    ttsService = nextWyomingSpeech.ttsService;
+    dictationSttService = nextWyomingSpeech.dictationSttService;
     localModelConfig = nextLocalSpeech.localModelConfig;
     localVoiceTtsProvider = nextLocalSpeech.localVoiceTtsProvider;
     localCleanup = nextLocalSpeech.cleanup;
@@ -661,6 +683,7 @@ export function createSpeechService(
   const reconfigure = (next: SpeechServiceConfig): void => {
     speechConfig = next.speechConfig ?? null;
     openaiConfig = next.openaiConfig;
+    wyomingConfig = next.wyomingConfig;
     providers = resolveRequestedSpeechProviders(speechConfig);
     requestedProviders = describeRequestedProviders(providers);
     // A failure for the previous selection must not block downloading the new one.

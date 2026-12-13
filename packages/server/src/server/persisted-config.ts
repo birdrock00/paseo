@@ -99,12 +99,15 @@ const SpeechProviderIdSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.enum(["openai", "local"]));
+  .pipe(z.enum(["openai", "local", "wyoming"]));
 
 const SpeechModelSchema = z.string().min(1).optional();
 const OpenAiConnectionFields = {
   apiKey: z.string().trim().min(1).optional(),
   baseUrl: z.string().trim().min(1).optional(),
+};
+const WyomingConnectionFields = {
+  uri: z.string().trim().min(1).optional(),
 };
 
 export const SpeechSttConfigSchema = z.discriminatedUnion("provider", [
@@ -122,6 +125,13 @@ export const SpeechSttConfigSchema = z.discriminatedUnion("provider", [
       model: SpeechModelSchema,
       language: z.string().trim().min(1).optional(),
       confidenceThreshold: z.number().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      provider: z.literal("wyoming"),
+      ...WyomingConnectionFields,
+      language: z.string().trim().min(1).optional(),
     })
     .strict(),
 ]);

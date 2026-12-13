@@ -236,6 +236,12 @@ function summaryLabel(t: TFunction, summary: SpeechSiteSummary): string {
       return `${t("settings.voice.providers.openai")} · ${
         summary.missingKey ? t("settings.voice.openai.missingKey") : summary.model
       }`;
+    case "wyoming":
+      return `${t("settings.voice.providers.wyoming")} · ${
+        summary.missingUri
+          ? t("settings.voice.wyoming.missingUri")
+          : t("settings.voice.wyoming.addressConfigured")
+      }`;
     case "unknown":
       return t("settings.voice.unknownProvider", { provider: summary.provider });
   }

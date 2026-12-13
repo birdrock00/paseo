@@ -112,6 +112,7 @@ import { createPaseoWorktreeWorkflow } from "./worktree-session.js";
 import { DownloadTokenStore } from "./file-download/token-store.js";
 import { formatAttachmentContentDisposition } from "./file-download/content-disposition.js";
 import type { OpenAiSpeechProviderConfig } from "./speech/providers/openai/config.js";
+import type { WyomingSpeechProviderConfig } from "./speech/providers/wyoming/config.js";
 import type { LocalSpeechProviderConfig } from "./speech/providers/local/config.js";
 import type { RequestedSpeechProviders } from "./speech/speech-types.js";
 import { createSpeechService, type SpeechService } from "./speech/speech-runtime.js";
@@ -335,6 +336,7 @@ function describeMcpDebugPayload(value: unknown): Record<string, unknown> {
 
 export type PaseoOpenAIConfig = OpenAiSpeechProviderConfig;
 export type PaseoLocalSpeechConfig = LocalSpeechProviderConfig;
+export type PaseoWyomingSpeechConfig = WyomingSpeechProviderConfig;
 
 export interface PaseoSpeechSttLanguages {
   dictation: string | undefined;
@@ -418,6 +420,7 @@ export interface PaseoDaemonConfig {
   appBaseUrl?: string;
   auth?: DaemonAuthConfig;
   openai?: PaseoOpenAIConfig;
+  wyoming?: PaseoWyomingSpeechConfig;
   speech?: PaseoSpeechConfig;
   voiceLlmProvider?: AgentProvider | null;
   voiceLlmProviderExplicit?: boolean;
@@ -682,6 +685,7 @@ async function assemblePaseoDaemon({
     createSpeechService({
       logger,
       openaiConfig: config.openai,
+      wyomingConfig: config.wyoming,
       speechConfig: config.speech,
     });
   logger.info({ elapsed: elapsed() }, "Speech service created");

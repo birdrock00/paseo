@@ -143,18 +143,7 @@ export function SpeechProviderSheet({
       <SettingsCard>
         <ProviderRow state={state} model={model} />
       </SettingsCard>
-      {state.provider === "local" ? (
-        <>
-          {state.kind === "stt" ? (
-            <SettingsCard>
-              <LanguageField state={state} model={model} />
-            </SettingsCard>
-          ) : null}
-          <LocalModelList state={state} model={model} localModels={localModels} />
-        </>
-      ) : (
-        <OpenAiFields state={state} model={model} />
-      )}
+      <ProviderFields state={state} model={model} localModels={localModels} />
     </AdaptiveModalSheet>
   );
 }
@@ -203,6 +192,59 @@ function LanguageField({ state, model }: FormProps) {
       placeholder={t("settings.voice.languagePlaceholder")}
       disabled={state.fields.language.readOnly}
     />
+  );
+}
+
+// The per-provider body of the sheet, picked by the chosen provider.
+function ProviderFields({
+  state,
+  model,
+  localModels,
+}: FormProps & { localModels: LocalSpeechModels }) {
+  if (state.provider === "local") {
+    return (
+      <>
+        {state.kind === "stt" ? (
+          <SettingsCard>
+            <LanguageField state={state} model={model} />
+          </SettingsCard>
+        ) : null}
+        <LocalModelList state={state} model={model} localModels={localModels} />
+      </>
+    );
+  }
+  if (state.provider === "wyoming") return <WyomingFields state={state} model={model} />;
+  return <OpenAiFields state={state} model={model} />;
+}
+
+// ---------------------------------------------------------------------------
+// Wyoming speech server (the protocol Home Assistant's Assist pipeline speaks)
+// ---------------------------------------------------------------------------
+
+function WyomingFields({ state, model }: FormProps) {
+  const { t } = useTranslation();
+  const uriInfo = useMemo(
+    () => (
+      <SettingsInfoTip
+        title={t("settings.voice.wyoming.uri")}
+        info={t("settings.voice.wyoming.uriHint")}
+      />
+    ),
+    [t],
+  );
+  return (
+    <SettingsCard>
+      <SettingsInput
+        label={t("settings.voice.wyoming.uri")}
+        labelAccessory={uriInfo}
+        hint={setByHint(t, state.fields.uri)}
+        initialValue={state.uri}
+        onChangeText={model.setUri}
+        placeholder={t("settings.voice.wyoming.uriPlaceholder")}
+        disabled={state.fields.uri.readOnly}
+      />
+      {state.kind === "stt" ? <LanguageField state={state} model={model} /> : null}
+    </SettingsCard>
   );
 }
 

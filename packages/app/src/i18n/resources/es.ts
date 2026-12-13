@@ -2911,6 +2911,7 @@ export const es: TranslationResources = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        wyoming: "Servidor de voz",
       },
       voice: "Voz",
       save: "Guardar",
@@ -2936,6 +2937,14 @@ export const es: TranslationResources = {
         info: "El modo de voz transcribe lo que dices y lee en voz alta las respuestas del agente.",
         enabled: "Modo de voz",
         enabledHint: "Habla con tus agentes sin usar las manos",
+      },
+      wyoming: {
+        uri: "Dirección del servidor",
+        uriHint:
+          "Dirección de un servidor de voz Wyoming, el protocolo que usa la canalización Assist de Home Assistant. Indica la dirección de tu propio servidor; nunca viene fijada en la aplicación.",
+        uriPlaceholder: "tcp://speech.example:10300",
+        missingUri: "Sin dirección",
+        addressConfigured: "Dirección configurada",
       },
       openai: {
         apiKey: "Clave de API",

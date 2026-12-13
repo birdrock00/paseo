@@ -2820,6 +2820,7 @@ export const zhCN: TranslationResources = {
       providers: {
         local: "本地",
         openai: "OpenAI",
+        wyoming: "语音服务器",
       },
       voice: "音色",
       save: "保存",
@@ -2845,6 +2846,14 @@ export const zhCN: TranslationResources = {
         info: "语音模式会转写你说的话，并朗读智能体的回复。",
         enabled: "语音模式",
         enabledHint: "免手动与智能体对话",
+      },
+      wyoming: {
+        uri: "服务器地址",
+        uriHint:
+          "Wyoming 语音服务器的地址，也就是 Home Assistant Assist 流水线使用的协议。请填写你自己服务器的地址；应用内不会写死任何地址。",
+        uriPlaceholder: "tcp://speech.example:10300",
+        missingUri: "未设置地址",
+        addressConfigured: "地址已配置",
       },
       openai: {
         apiKey: "API 密钥",

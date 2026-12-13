@@ -2927,6 +2927,7 @@ export const ko: TranslationResources = {
       providers: {
         local: "로컬",
         openai: "OpenAI",
+        wyoming: "음성 서버",
       },
       voice: "목소리",
       save: "저장",
@@ -2952,6 +2953,14 @@ export const ko: TranslationResources = {
         info: "음성 모드는 말한 내용을 텍스트로 옮기고 에이전트의 답변을 소리 내어 읽어 줍니다.",
         enabled: "음성 모드",
         enabledHint: "손을 쓰지 않고 에이전트와 대화하세요",
+      },
+      wyoming: {
+        uri: "서버 주소",
+        uriHint:
+          "Home Assistant의 Assist 파이프라인이 사용하는 Wyoming 음성 서버 주소입니다. 자체 서버 주소를 입력하세요. 앱에 고정되어 포함되지 않습니다.",
+        uriPlaceholder: "tcp://speech.example:10300",
+        missingUri: "주소 없음",
+        addressConfigured: "주소 설정됨",
       },
       openai: {
         apiKey: "API 키",
