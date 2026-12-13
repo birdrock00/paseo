@@ -61,20 +61,20 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Build APK
-        run: node scripts/build-apk.mjs arm64
+        run: node scripts/build-apk.mjs universal
 
       - name: Collect APK
         shell: bash
         run: |
           set -euo pipefail
-          src="artifacts/paseo-dogfood-arm64.apk"
+          src="artifacts/paseo-dogfood-universal.apk"
           if [ ! -f "$src" ]; then
             echo "::error::Expected APK at $src"
             exit 1
           fi
           mkdir -p apk-artifact
-          cp "$src" "apk-artifact/paseo-arm64.apk"
-          (cd apk-artifact && sha256sum paseo-arm64.apk > SHA256SUMS.txt)
+          cp "$src" "apk-artifact/paseo-universal.apk"
+          (cd apk-artifact && sha256sum paseo-universal.apk > SHA256SUMS.txt)
           ls -l apk-artifact
 
       - name: Upload APK artifact
