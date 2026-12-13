@@ -3369,6 +3369,7 @@ export const ja: TranslationResources = {
         local: "ローカル",
         openai: "OpenAI",
         openaiCompatible: "OpenAI 互換",
+        wyoming: "音声サーバー",
       },
       voice: "ボイス",
       save: "保存",
@@ -3395,6 +3396,14 @@ export const ja: TranslationResources = {
         info: "ボイスモードは話した内容を文字起こしし、エージェントの返答を読み上げます。",
         enabled: "ボイスモード",
         enabledHint: "ハンズフリーでエージェントと会話します",
+      },
+      wyoming: {
+        uri: "サーバーアドレス",
+        uriHint:
+          "Home Assistant の Assist パイプラインが使う Wyoming 音声サーバーのアドレスです。あなたのサーバーのアドレスを入力してください。アプリに組み込まれることはありません。",
+        uriPlaceholder: "tcp://speech.example:10300",
+        missingUri: "アドレス未設定",
+        addressConfigured: "アドレス設定済み",
       },
       openai: {
         apiKey: "API キー",

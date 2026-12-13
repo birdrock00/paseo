@@ -3450,6 +3450,7 @@ export const ru: TranslationResources = {
         local: "Локально",
         openai: "OpenAI",
         openaiCompatible: "Совместимый с OpenAI",
+        wyoming: "Сервер речи",
       },
       voice: "Голос",
       save: "Сохранить",
@@ -3476,6 +3477,14 @@ export const ru: TranslationResources = {
         info: "Голосовой режим расшифровывает вашу речь и зачитывает ответы агента вслух.",
         enabled: "Голосовой режим",
         enabledHint: "Общайтесь с агентами без рук",
+      },
+      wyoming: {
+        uri: "Адрес сервера",
+        uriHint:
+          "Адрес сервера речи Wyoming — протокола, который использует конвейер Assist в Home Assistant. Укажите адрес своего сервера; он никогда не зашит в приложение.",
+        uriPlaceholder: "tcp://speech.example:10300",
+        missingUri: "Адрес не задан",
+        addressConfigured: "Адрес задан",
       },
       openai: {
         apiKey: "API-ключ",

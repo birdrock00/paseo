@@ -1,9 +1,14 @@
 import { z } from "zod";
 
 import type { PersistedConfig } from "../persisted-config.js";
-import type { PaseoOpenAIConfig, PaseoSpeechConfig } from "../bootstrap.js";
+import type {
+  PaseoOpenAIConfig,
+  PaseoSpeechConfig,
+  PaseoWyomingSpeechConfig,
+} from "../bootstrap.js";
 import { resolveLocalSpeechConfig } from "./providers/local/config.js";
 import { resolveOpenAiSpeechConfig } from "./providers/openai/config.js";
+import { resolveWyomingSpeechConfig } from "./providers/wyoming/config.js";
 import {
   SpeechProviderIdSchema,
   type RequestedSpeechProvider,
@@ -156,6 +161,7 @@ export function resolveSpeechConfig(params: {
   persisted: PersistedConfig;
 }): {
   openai: PaseoOpenAIConfig | undefined;
+  wyoming: PaseoWyomingSpeechConfig | undefined;
   speech: PaseoSpeechConfig;
 } {
   const providers = resolveRequestedSpeechProviders({
@@ -176,8 +182,15 @@ export function resolveSpeechConfig(params: {
     providers,
   });
 
+  const wyoming = resolveWyomingSpeechConfig({
+    env: params.env,
+    persisted: params.persisted,
+    providers,
+  });
+
   return {
     openai,
+    wyoming,
     speech: {
       providers,
       localModelsDir: local.modelsDir,

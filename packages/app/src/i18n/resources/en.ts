@@ -3488,6 +3488,7 @@ export const en = {
         local: "Local",
         openai: "OpenAI",
         openaiCompatible: "OpenAI-compatible",
+        wyoming: "Speech server",
       },
       voice: "Voice",
       save: "Save",
@@ -3514,6 +3515,14 @@ export const en = {
         info: "Voice mode transcribes what you say and reads agent replies aloud.",
         enabled: "Voice mode",
         enabledHint: "Talk with your agents hands-free",
+      },
+      wyoming: {
+        uri: "Server address",
+        uriHint:
+          "Address of a Wyoming speech-to-text server, the protocol Home Assistant's Assist pipeline speaks. Set it to your own server; it is never baked into the app.",
+        uriPlaceholder: "tcp://speech.example:10300",
+        missingUri: "No address set",
+        addressConfigured: "Address set",
       },
       openai: {
         apiKey: "API key",

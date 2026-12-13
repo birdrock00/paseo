@@ -39,7 +39,11 @@ export function createSpeechSettingsOwner(params: {
     merge: (persisted, patch) => mergeSpeechSettingsPatch(persisted, patch, env),
     apply: (persisted) => {
       const resolved = resolveSpeechConfig({ paseoHome, env, persisted });
-      speechService.reconfigure({ openaiConfig: resolved.openai, speechConfig: resolved.speech });
+      speechService.reconfigure({
+        openaiConfig: resolved.openai,
+        wyomingConfig: resolved.wyoming,
+        speechConfig: resolved.speech,
+      });
     },
   };
 }
@@ -102,6 +106,9 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
       } else {
         recordOverride(`${path}.voice`, ["TTS_VOICE"]);
       }
+    } else if (provider === "wyoming" && kind === "stt") {
+      const wyomingSite = configured as { uri?: string } | undefined;
+      recordOverride(`${path}.uri`, ["WYOMING_STT_URI"], wyomingSite?.uri);
     } else if (kind === "tts") {
       recordOverride(`${path}.speakerId`, ["PASEO_VOICE_LOCAL_TTS_SPEAKER_ID"]);
       recordOverride(`${path}.speed`, ["PASEO_VOICE_LOCAL_TTS_SPEED"]);

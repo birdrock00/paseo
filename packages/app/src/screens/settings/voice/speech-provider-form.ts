@@ -31,12 +31,13 @@ export type SpeechProviderField =
   | "model"
   | "apiKey"
   | "baseUrl"
+  | "uri"
   | "language"
   | "voice";
 
 // An env var set for one of these is only a fallback: a value saved in the sheet wins,
 // so the field stays editable. Every other field is decided by its env var.
-const FALLBACK_FIELDS: ReadonlySet<SpeechProviderField> = new Set(["apiKey", "baseUrl"]);
+const FALLBACK_FIELDS: ReadonlySet<SpeechProviderField> = new Set(["apiKey", "baseUrl", "uri"]);
 
 export interface SpeechProviderFieldSource {
   /** The env var that decides this field's effective value, when one does. */
@@ -58,6 +59,8 @@ export interface SpeechProviderFormState {
   willClearApiKey: boolean;
   baseUrl: string;
   isCustomBaseUrl: boolean;
+  /** Address of the speech-to-text server, for the Wyoming provider. */
+  uri: string;
   openAiModel: string;
   language: string;
   voice: string;
@@ -83,6 +86,7 @@ export interface SpeechProviderFormModel {
   setApiKey: (value: string) => void;
   setClearApiKey: (clear: boolean) => void;
   setBaseUrl: (value: string) => void;
+  setUri: (value: string) => void;
   setOpenAiModel: (value: string) => void;
   setLanguage: (value: string) => void;
   setVoice: (value: string) => void;
@@ -107,6 +111,8 @@ export function openSpeechProviderForm(
     baseUrl: savedOpenAi?.baseUrl ?? "",
     voice: resolveOpenAiVoice(savedOpenAi?.voice),
   };
+  const savedWyoming = site.provider === "wyoming" ? site : undefined;
+  const initialWyoming = { uri: savedWyoming?.uri ?? "" };
   const initialLanguage = site.provider === "unknown" ? "" : (site.language ?? "");
   // The daemon reports env vars for the provider that is in effect, so they only describe the
   // provider-specific fields while that provider is selected. Language applies to either STT provider.
@@ -143,6 +149,7 @@ export function openSpeechProviderForm(
     willClearApiKey: false,
     baseUrl: initialOpenAi.baseUrl,
     isCustomBaseUrl: false,
+    uri: initialWyoming.uri,
     openAiModel: resolveOpenAiModel(kind, savedOpenAi?.model),
     language: initialLanguage,
     voice: initialOpenAi.voice,
@@ -233,6 +240,9 @@ export function openSpeechProviderForm(
     if (next.provider === "local") {
       return next.localModel !== null && next.localModel !== next.savedLocalModel;
     }
+    if (next.provider === "wyoming") {
+      return next.uri.trim() !== initialWyoming.uri;
+    }
     if (next.provider === "openai") {
       return (
         next.apiKey.trim().length > 0 ||
@@ -265,6 +275,13 @@ export function openSpeechProviderForm(
           ? { model: next.localModel }
           : {}),
       };
+    }
+    if (next.provider === "wyoming") {
+      const wyomingPatch: Record<string, string | null> = { provider: "wyoming", ...languagePatch };
+      if (next.uri.trim() !== initialWyoming.uri && !next.fields.uri.readOnly) {
+        wyomingPatch.uri = next.uri.trim() || null;
+      }
+      return wyomingPatch as SpeechSitePatch;
     }
     if (next.provider !== "openai") {
       throw new Error(`Cannot build save patch for unsupported speech provider: ${next.provider}`);
@@ -326,6 +343,7 @@ export function openSpeechProviderForm(
       baseUrlTouched = true;
       edit({ baseUrl });
     },
+    setUri: (uri) => edit({ uri }),
     setOpenAiModel: (openAiModel) => {
       if (state.fields.model.readOnly) return;
       const trimmed = openAiModel.trim();
@@ -365,6 +383,7 @@ function buildFieldSources(
     model: source("model"),
     apiKey: source("apiKey"),
     baseUrl: source("baseUrl"),
+    uri: source("uri"),
     language: source("language"),
     voice: source("voice"),
   };

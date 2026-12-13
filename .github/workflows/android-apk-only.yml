@@ -1,0 +1,86 @@
+name: Android APK only
+
+# Builds the Android APK and nothing else. No container image, no daemon, no desktop or web
+# bundle, no release object: one job, one artifact.
+
+on:
+  push:
+    branches:
+      - main
+      - wyoming-stt-provider
+  workflow_dispatch:
+
+concurrency:
+  group: android-apk-only-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "21"
+  ANDROID_PLATFORM: "android-36"
+  ANDROID_BUILD_TOOLS: "36.0.0"
+
+jobs:
+  apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Setup JDK
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            echo "::error::ANDROID_HOME is not set on the runner."
+            exit 1
+          fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platform-tools" "platforms;${ANDROID_PLATFORM}" "build-tools;${ANDROID_BUILD_TOOLS}" >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list_installed
+
+      - name: Install JS dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build APK
+        run: node scripts/build-apk.mjs arm64
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="artifacts/paseo-dogfood-arm64.apk"
+          if [ ! -f "$src" ]; then
+            echo "::error::Expected APK at $src"
+            exit 1
+          fi
+          mkdir -p apk-artifact
+          cp "$src" "apk-artifact/paseo-arm64.apk"
+          (cd apk-artifact && sha256sum paseo-arm64.apk > SHA256SUMS.txt)
+          ls -l apk-artifact
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886b403c4fa0a # v4
+        with:
+          name: paseo-android-apk
+          path: apk-artifact/
+          if-no-files-found: error
+          retention-days: 14

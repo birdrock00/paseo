@@ -3436,6 +3436,7 @@ export const ar: TranslationResources = {
         local: "محلي",
         openai: "OpenAI",
         openaiCompatible: "متوافق مع OpenAI",
+        wyoming: "خادم الصوت",
       },
       voice: "الصوت",
       save: "حفظ",
@@ -3462,6 +3463,14 @@ export const ar: TranslationResources = {
         info: "يحوّل وضع الصوت كلامك إلى نص ويقرأ ردود الوكيل بصوت عالٍ.",
         enabled: "وضع الصوت",
         enabledHint: "تحدّث مع وكلائك دون استخدام يديك",
+      },
+      wyoming: {
+        uri: "عنوان الخادم",
+        uriHint:
+          "عنوان خادم كلام بروتوكول Wyoming، وهو البروتوكول الذي يستخدمه مسار Assist في Home Assistant. ضع عنوان خادمك الخاص؛ لن يتم تثبيته داخل التطبيق أبداً.",
+        uriPlaceholder: "tcp://speech.example:10300",
+        missingUri: "لا يوجد عنوان معين",
+        addressConfigured: "تم تعيين العنوان",
       },
       openai: {
         apiKey: "مفتاح API",

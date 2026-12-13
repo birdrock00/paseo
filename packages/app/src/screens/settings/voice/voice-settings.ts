@@ -14,10 +14,10 @@ import type {
 // What the Voice page needs to know about speech providers and models, kept free of React
 // so the option lists and model states are testable on their own.
 
-export type SpeechProvider = "local" | "openai";
+export type SpeechProvider = "local" | "openai" | "wyoming";
 export type SpeechModelKind = "stt" | "tts";
 
-export const SPEECH_PROVIDERS: readonly SpeechProvider[] = ["local", "openai"];
+export const SPEECH_PROVIDERS: readonly SpeechProvider[] = ["local", "openai", "wyoming"];
 
 // The three places that use speech. Each carries its own provider settings in config.json
 // under `features.<site>`.
@@ -46,6 +46,7 @@ export type SpeechSite =
       language?: string;
       voice?: string;
     }
+  | { provider: "wyoming"; uri?: string; language?: string }
   | { provider: "unknown"; id: string };
 
 type SpeechSiteSettings = SpeechSettings["dictation"]["stt"] | SpeechSettings["voiceMode"]["tts"];
@@ -77,6 +78,8 @@ function toSpeechSite(settings: SpeechSiteSettings): SpeechSite {
       voice: text(settings.voice),
     };
   }
+  if (settings.provider === "wyoming")
+    return { provider: "wyoming", uri: text(settings.uri), language: text(settings.language) };
   return { provider: "unknown", id: settings.provider };
 }
 
@@ -182,6 +185,7 @@ function withSelected(options: SpeechModelOption[], selected: string): SpeechMod
 export type SpeechSiteSummary =
   | { kind: "local"; model: string | null }
   | { kind: "openai"; model: string; missingKey: boolean; discontinuedTts: boolean }
+  | { kind: "wyoming"; missingUri: boolean }
   | { kind: "unknown"; provider: string };
 
 export type TtsBaseUrlError = "required" | "discontinued" | "invalid";
@@ -270,6 +274,11 @@ export function summarizeSpeechSite(input: {
         discontinuedTts: false,
       };
     }
+    case "wyoming":
+      return {
+        kind: "wyoming",
+        missingUri: !site.uri && !input.envOverrides[speechSiteFieldPath(siteId, "uri")],
+      };
     case "unknown":
       return { kind: "unknown", provider: site.id };
   }

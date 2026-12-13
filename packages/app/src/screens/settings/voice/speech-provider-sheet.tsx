@@ -197,6 +197,9 @@ function ProviderFields({
   if (state.provider === "openai") {
     return <OpenAiFields state={state} model={model} />;
   }
+  if (state.provider === "wyoming") {
+    return <WyomingFields state={state} model={model} />;
+  }
   return (
     <Alert
       size="md"
@@ -251,6 +254,37 @@ function LanguageField({ state, model }: FormProps) {
       placeholder={t("settings.voice.languagePlaceholder")}
       disabled={state.fields.language.readOnly}
     />
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Wyoming speech server (the protocol Home Assistant's Assist pipeline speaks)
+// ---------------------------------------------------------------------------
+
+function WyomingFields({ state, model }: FormProps) {
+  const { t } = useTranslation();
+  const uriInfo = useMemo(
+    () => (
+      <SettingsInfoTip
+        title={t("settings.voice.wyoming.uri")}
+        info={t("settings.voice.wyoming.uriHint")}
+      />
+    ),
+    [t],
+  );
+  return (
+    <SettingsCard>
+      <SettingsInput
+        label={t("settings.voice.wyoming.uri")}
+        labelAccessory={uriInfo}
+        hint={setByHint(t, state.fields.uri)}
+        initialValue={state.uri}
+        onChangeText={model.setUri}
+        placeholder={t("settings.voice.wyoming.uriPlaceholder")}
+        disabled={state.fields.uri.readOnly}
+      />
+      {state.kind === "stt" ? <LanguageField state={state} model={model} /> : null}
+    </SettingsCard>
   );
 }
 
