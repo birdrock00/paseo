@@ -5,9 +5,10 @@ import type { RequestedSpeechProviders } from "../../speech-types.js";
 import type { SpeechServices } from "../openai/runtime.js";
 import type { WyomingSpeechProviderConfig } from "./config.js";
 import { WyomingSTT, type WyomingSttConfig } from "./stt.js";
+import { WyomingTTS } from "./tts.js";
 
 /**
- * Builds the Wyoming speech-to-text service for whichever feature selected it.
+ * Builds the Wyoming speech services for whichever feature selected it.
  *
  * A provider selection with no address configured is reported, not silently replaced: the
  * feature stays unavailable so the user sees why instead of dictating to a different engine
@@ -34,6 +35,13 @@ export function validateWyomingSpeechRequirements(params: {
   ) {
     missing.push("voice.stt");
   }
+  if (
+    providers.voiceTts.enabled !== false &&
+    providers.voiceTts.provider === "wyoming" &&
+    !wyomingConfig?.tts?.uri
+  ) {
+    missing.push("voice.tts");
+  }
   if (missing.length > 0) {
     logger.warn(
       { missing },
@@ -50,6 +58,7 @@ export function initializeWyomingSpeechServices(params: {
 }): SpeechServices {
   const { providers, wyomingConfig, existing, logger } = params;
   let sttService = existing.sttService;
+  let ttsService = existing.ttsService;
   let dictationSttService = existing.dictationSttService;
 
   const create = (
@@ -80,10 +89,22 @@ export function initializeWyomingSpeechServices(params: {
     sttService = create(wyomingConfig?.stt, "voiceMode");
   }
 
+  const needsTts =
+    !ttsService &&
+    providers.voiceTts.enabled !== false &&
+    providers.voiceTts.provider === "wyoming";
+  if (needsTts && wyomingConfig?.tts?.uri) {
+    logger.info({ feature: "voiceMode" }, "Wyoming text-to-speech provider initialized");
+    ttsService = new WyomingTTS(
+      { uri: wyomingConfig.tts.uri, ...(wyomingConfig.tts.voice ? { voice: wyomingConfig.tts.voice } : {}) },
+      logger,
+    );
+  }
+
   return {
     turnDetectionService: existing.turnDetectionService,
     sttService,
-    ttsService: existing.ttsService,
+    ttsService,
     dictationSttService,
   };
 }

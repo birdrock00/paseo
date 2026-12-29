@@ -173,6 +173,16 @@ export const SpeechTtsConfigSchema = z.discriminatedUnion("provider", [
     .describe(
       "OpenAI-compatible text-to-speech server. OpenAI discontinued hosted /v1/audio/speech on api.openai.com (Jan 6, 2027), so a custom non-OpenAI baseUrl is required here or via OPENAI_TTS_BASE_URL / OPENAI_BASE_URL. Existing configs without baseUrl remain readable but TTS is marked unavailable until updated.",
     ),
+  z
+    .object({
+      provider: z.literal("wyoming"),
+      ...WyomingConnectionFields,
+      voice: z.string().trim().min(1).optional(),
+    })
+    .strict()
+    .describe(
+      "Wyoming text-to-speech server (the protocol Home Assistant's Assist pipeline speaks), e.g. a Piper backend in the k3s cluster. No default address: voice mode stays unavailable until a uri is set.",
+    ),
 ]);
 
 const FeatureDictationSchema = z
